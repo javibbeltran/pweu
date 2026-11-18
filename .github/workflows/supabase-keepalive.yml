@@ -1,9 +1,9 @@
 # Keeps the free Supabase project from being paused for inactivity.
-# Sends one harmless read request every 3 days using the PUBLIC publishable key (the same one already in portal/shared.js).
+# Sends one harmless read request every day using the PUBLIC publishable key (the same one already in portal/shared.js).
 name: Supabase keep-alive
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 6 * * *'
   workflow_dispatch:
 jobs:
   ping:
