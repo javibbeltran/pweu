@@ -448,9 +448,25 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
           <input id="destination" name="destination" required hidden autocomplete="off" placeholder="Destination">
           <p class="err">Required.</p>
         </div>
+        <div class="f wide">
+          <label for="consignee">Consignee</label>
+          <textarea id="consignee" name="consignee" rows="2" placeholder="As on the B/L; empty = the customer"></textarea>
+        </div>
+        <div class="f wide">
+          <label for="notify">Notify party</label>
+          <textarea id="notify" name="notify" rows="2"></textarea>
+        </div>
+        <div class="f wide">
+          <label for="extradocs">Extra documents required</label>
+          <textarea id="extradocs" name="extradocs" rows="2" placeholder="Only what is needed on top of the standard documents, e.g. certificate of origin MERCOSUR"></textarea>
+        </div>
         <div class="f c2" data-f>
           <label for="bltype">Type of B/L</label>
           <select id="bltype" name="bltype"></select>
+        </div>
+        <div class="f wide">
+          <label for="blinstr">B/L instructions</label>
+          <textarea id="blinstr" name="blinstr" rows="2"></textarea>
         </div>
         <div class="f">
           <label for="production">Production period</label>
