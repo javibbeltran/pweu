@@ -448,6 +448,10 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
           <input id="destination" name="destination" required hidden autocomplete="off" placeholder="Destination">
           <p class="err">Required.</p>
         </div>
+        <div class="f c2" data-f>
+          <label for="bltype">Type of B/L</label>
+          <select id="bltype" name="bltype"></select>
+        </div>
         <div class="f">
           <label for="production">Production period</label>
           <input id="production" name="production" placeholder="e.g. Q3/Q4-2026" autocomplete="off">
@@ -481,7 +485,7 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
           <select id="marking" name="marking" required></select><p class="err">Required.</p>
         </div>
         <div class="f">
-          <span class="lab">Ends treated with anchorseal</span>
+          <span class="lab">Ends treated with wax</span>
           <div class="toggle"><button type="button" data-tog="anchorseal" aria-pressed="true">Yes</button></div>
         </div>
         <div class="f wide" id="w-markingnote" hidden data-f>
@@ -498,12 +502,16 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
           <select id="stickevery" name="stickevery"></select>
         </div>
         <div class="f c2 half">
-          <label for="stickint">Stickers, interval (cm)</label>
+          <label for="stickint">Stickers, interval (mm)</label>
           <select id="stickint" name="stickint"></select>
         </div>
+        <div class="f c2 half">
+          <span class="lab">Stickers, same species</span>
+          <div class="toggle"><button type="button" data-tog="stickspecies" aria-pressed="false">No</button></div>
+        </div>
         <div class="f wide">
-          <label for="notes">Special notes and remarks</label>
-          <textarea id="notes" name="notes" rows="3"></textarea>
+          <label for="notes">Notes</label>
+          <textarea id="notes" name="notes" rows="5" placeholder="General information about the products or this contract. Start a line with • or – for points; --- for a separator line"></textarea>
           <div class="chips" id="ch-notes"></div>
         </div>
         <div class="f wide">
@@ -665,11 +673,12 @@ const DEFAULTS={
     {value:'As per customer PO',label:'As per customer PO'},
     {value:'Other',label:'Other, specify',extra:{note:true}}
   ],
-  contract_stick_mm:[{value:'7',label:'7'},{value:'10',label:'10'},{value:'15',label:'15'}],
+  contract_stick_mm:[{value:'7',label:'7'},{value:'19',label:'19'}],
+  contract_bl_type:[{value:'Original B/L',label:'Original B/L'},{value:'Sea Waybill',label:'Sea Waybill'},{value:'Express Release',label:'Express Release'}],
   contract_stick_every:[
     {value:'every layer',label:'Every layer'},{value:'every 5th layer',label:'Every 5th layer'}
   ],
-  contract_stick_int:[{value:'30',label:'30'},{value:'50',label:'50'}],
+  contract_stick_int:[{value:'300',label:'300'},{value:'500',label:'500'}],
   contract_finish:[{value:'V-pointed',label:'V-pointed'}],
   /* one-click phrases */
   contract_note:[
@@ -746,6 +755,10 @@ function lineHTML(){
      +'<input data-k="price" class="num" inputmode="decimal" required autocomplete="off"><p class="err">Required.</p></div>'
    +'<div class="f c1 half"><label>Purchase price</label>'
      +'<input data-k="pp" class="num" inputmode="decimal" autocomplete="off"></div>'
+   +'<div class="f c1 half"><label>Interval mm</label>'
+     +'<input data-k="interval" class="num" inputmode="numeric" autocomplete="off" placeholder="300"></div>'
+   +'<div class="f c1 half"><span class="lab">Fair spread</span>'
+     +'<label class="check"><input type="checkbox" data-k="fair_spread"><span>Yes</span></label></div>'
    +'<div class="f wide"><label>Line remark</label>'
      +'<input data-k="remark" autocomplete="off" placeholder="e.g. MC abt. 18 to 20%"></div>'
    +'</div>';
@@ -753,11 +766,11 @@ function lineHTML(){
 function addLine(data,after){
   const el=document.createElement('div'); el.className='line'; el.innerHTML=lineHTML();
   if(after) after.after(el); else $('lines').appendChild(el);
-  if(data) Object.keys(data).forEach(k=>{const i=el.querySelector('[data-k="'+k+'"]'); if(i) i.value=data[k]==null?'':data[k]});
+  if(data) Object.keys(data).forEach(k=>{const i=el.querySelector('[data-k="'+k+'"]'); if(!i) return; if(i.type==='checkbox') i.checked=!!data[k]; else i.value=data[k]==null?'':data[k]});
   return el;
 }
 function lineData(el){
-  const d={}; el.querySelectorAll('[data-k]').forEach(i=>{d[i.dataset.k]=i.value.trim()});
+  const d={}; el.querySelectorAll('[data-k]').forEach(i=>{d[i.dataset.k]=i.type==='checkbox'?i.checked:i.value.trim()});
   return d;
 }
 /* "Sawn AD, V-pointed" for sawn timber, "ADI" for industrialized */
@@ -766,7 +779,7 @@ function describe(d){
   let p=d.drying?(a.kind==='2'?d.drying+'I':'Sawn '+d.drying):(a.kind==='2'?'Industrialized':'Sawn');
   if(d.finish) p+=', '+d.finish;
   const size=[d.thickness,d.width,d.length].filter(Boolean).join(' x ');
-  return [a.species,p,d.grade,size?size+' mm':''].filter(Boolean).join(' · ');
+  return [a.species,p,d.grade,size?size+' mm':'',d.interval?'interval '+d.interval+' mm':'',d.fair_spread?'fair spread':''].filter(Boolean).join(' · ');
 }
 
 /* ---------- state ---------- */
@@ -815,7 +828,7 @@ function collect(){
   $('f').querySelectorAll('[name]').forEach(el=>{
     if(el.type==='checkbox') d[el.name]=el.checked; else d[el.name]=el.value.trim();
   });
-  ['newcust','agent','fsc','anchorseal','poattached'].forEach(k=>{d[k]=on(k)});
+  ['newcust','agent','fsc','anchorseal','stickspecies','poattached'].forEach(k=>{d[k]=on(k)});
   if(!d.newcust) ['custaddr','custvat','custcontact','custemail'].forEach(k=>delete d[k]);
   if(!d.agent) ['agentname','agentcomm'].forEach(k=>delete d[k]);
   if(!freightApplies()) d.freight='0';
@@ -843,7 +856,8 @@ function apply(d){
     if(!(el.name in d)) return;
     if(el.type==='checkbox') el.checked=!!d[el.name]; else el.value=d[el.name];
   });
-  ['newcust','agent','fsc','anchorseal','poattached'].forEach(k=>{ if(k in d) setTog(k,d[k]) });
+  ['newcust','agent','fsc','anchorseal','stickspecies','poattached'].forEach(k=>{ if(k in d) setTog(k,d[k]) });
+  if(['30','50'].includes(d.stickint)) $('stickint').value=String(+d.stickint*10);  // saved before Dec 2026 in cm
   if(Array.isArray(d.lines)&&d.lines.length){ $('lines').innerHTML=''; d.lines.forEach(l=>addLine(l)) }
   setOther('incoplace_sel',$('incoplace').value); setOther('destination_sel',$('destination').value);
   if(d.destination) $('destination_sel').dataset.own='1';
@@ -985,7 +999,7 @@ function build(){
   fill('payment','contract_payment'); fill('loading','contract_loading');
   fill('marking','contract_marking');
   fill('stickmm','contract_stick_mm','—'); fill('stickevery','contract_stick_every','—');
-  fill('stickint','contract_stick_int','—');
+  fill('stickint','contract_stick_int','—'); fill('bltype','contract_bl_type','—');
   ['incoplace_sel','destination_sel'].forEach(id=>{ $(id).innerHTML=options(list('contract_port'))+'<option value="__other">Other…</option>' });
   $('dl-cust').innerHTML=recent().map(c=>'<option value="'+esc(c)+'">').join('');
   if(!STANDALONE && PW.email && $('salesrep').options.length<2){
