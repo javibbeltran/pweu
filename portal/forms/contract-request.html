@@ -330,7 +330,7 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
         </div>
         <div class="f c2">
           <span class="lab">New customer?</span>
-          <div class="toggle"><button type="button" data-tog="newcust" aria-pressed="false">No</button></div>
+          <label class="check"><input type="checkbox" data-tog="newcust"><span>Yes</span></label>
         </div>
         <div class="f wide" id="w-custaddr" hidden data-f>
           <label for="custaddr">Address <span class="req">*</span></label>
@@ -352,7 +352,7 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
         </div>
         <div class="f c2">
           <span class="lab">Agent involved?</span>
-          <div class="toggle"><button type="button" data-tog="agent" aria-pressed="false">No</button></div>
+          <label class="check"><input type="checkbox" data-tog="agent"><span>Yes</span></label>
         </div>
         <div class="f c2" id="w-agentname" hidden data-f>
           <label for="agentname">Agent name / contact <span class="req">*</span></label>
@@ -408,7 +408,7 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
         </div>
         <div class="f c2">
           <span class="lab">FSC certified</span>
-          <div class="toggle"><button type="button" data-tog="fsc" aria-pressed="true">Yes</button></div>
+          <label class="check"><input type="checkbox" data-tog="fsc" checked><span>Yes</span></label>
         </div>
         <div class="f wide" id="w-paydetail" hidden data-f>
           <label for="paydetail">Payment details <span class="req">*</span></label>
@@ -486,7 +486,7 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
         </div>
         <div class="f">
           <span class="lab">Ends treated with wax</span>
-          <div class="toggle"><button type="button" data-tog="anchorseal" aria-pressed="true">Yes</button></div>
+          <label class="check"><input type="checkbox" data-tog="anchorseal" checked><span>Yes</span></label>
         </div>
         <div class="f wide" id="w-markingnote" hidden data-f>
           <label for="markingnote">Marking instructions <span class="req">*</span></label>
@@ -507,7 +507,7 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
         </div>
         <div class="f c2 half">
           <span class="lab">Stickers, same species</span>
-          <div class="toggle"><button type="button" data-tog="stickspecies" aria-pressed="false">No</button></div>
+          <label class="check"><input type="checkbox" data-tog="stickspecies"><span>Yes</span></label>
         </div>
         <div class="f wide">
           <label for="notes">Notes</label>
@@ -516,7 +516,7 @@ fieldset{border:0;padding:0;margin:0 0 26px;min-width:0}
         </div>
         <div class="f wide">
           <span class="lab">Customer order or e-mail attached?</span>
-          <div class="toggle"><button type="button" data-tog="poattached" aria-pressed="false">No</button></div>
+          <label class="check"><input type="checkbox" data-tog="poattached"><span>Yes</span></label>
           <p class="help">Always include the customer's order or e-mail with all their instructions.
           It is needed in the file for countercheck and audits.</p>
         </div>
@@ -784,8 +784,9 @@ function describe(d){
 
 /* ---------- state ---------- */
 const tog=k=>document.querySelector('[data-tog="'+k+'"]');
-const on=k=>tog(k).getAttribute('aria-pressed')==='true';
-function setTog(k,v){const b=tog(k); b.setAttribute('aria-pressed',String(!!v)); b.textContent=v?'Yes':'No'}
+/* yes / no questions are checkboxes (Javi, Dec 2026) */
+const on=k=>tog(k).checked;
+function setTog(k,v){tog(k).checked=!!v}
 function show(id,v){ $(id).hidden=!v }
 
 function freightApplies(){ const v=$('incoterm').value; return !!v && extra('contract_incoterm',v).freight!==false }
@@ -1035,8 +1036,7 @@ function build(){
   });
   $('f').addEventListener('click',e=>{
     const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.tog){ setTog(b.dataset.tog,!on(b.dataset.tog)) }
-    else if(b.dataset.step){ const i=b.parentNode.querySelector('input'); i.value=Math.max(1,(parseInt(i.value,10)||0)+ +b.dataset.step) }
+    if(b.dataset.step){ const i=b.parentNode.querySelector('input'); i.value=Math.max(1,(parseInt(i.value,10)||0)+ +b.dataset.step) }
     else if(b.classList.contains('chip')){ chipClick(b); return }
     else if('dup' in b.dataset){ const src=b.closest('.line'); const n=addLine(lineData(src),src); n.querySelector('[data-k="thickness"]').focus() }
     else if('del' in b.dataset){ b.closest('.line').remove() }

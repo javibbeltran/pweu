@@ -72,6 +72,9 @@ fieldset{border:0;padding:0;margin:0 0 26px}
   border-radius:999px;padding:6px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;
 }
 .toggle button[aria-pressed="true"]{background:var(--accent);color:#fff}
+.check{display:flex;gap:9px;align-items:center;min-height:40px;font-size:13px;font-weight:500}
+.check input{width:17px;height:17px;flex:none;margin:0;padding:0;accent-color:var(--accent)}
+.f .lab{display:block;font-size:12.5px;font-weight:600}
 
 .inh{display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin-top:12px}
 .inh div{
@@ -236,10 +239,8 @@ fieldset{border:0;padding:0;margin:0 0 26px}
           <p class="err">Required.</p>
         </div>
         <div class="f">
-          <label>Prepayment customer?</label>
-          <div class="toggle">
-            <button type="button" id="prepay" aria-pressed="false">No</button>
-          </div>
+          <span class="lab">Prepayment customer?</span>
+          <label class="check"><input type="checkbox" id="prepay"><span>Yes</span></label>
         </div>
         <div class="f" id="prepaywrap" hidden data-f>
           <label for="prepaypct">Prepayment % <span class="req">*</span></label>
@@ -450,10 +451,8 @@ function start(email){
 
   $('template').onchange=inherited;
   $('togInh').onclick=()=>{showInh=!showInh;inherited()};
-  $('prepay').onclick=()=>{
-    prepay=!prepay;
-    $('prepay').setAttribute('aria-pressed',String(prepay));
-    $('prepay').textContent=prepay?'Yes':'No';
+  $('prepay').onchange=()=>{  /* a checkbox, like every yes / no question (Javi, Dec 2026) */
+    prepay=$('prepay').checked;
     $('prepaywrap').hidden=!prepay;
   };
   $('f').addEventListener('submit',submit);
